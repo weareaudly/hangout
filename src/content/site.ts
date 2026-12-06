@@ -12,66 +12,76 @@ export interface NavItem {
 }
 
 /**
- * Top navigation. Every href is either a page of THIS site (`/`, `/blog`,
+ * Site navigation. Every href is either a page of THIS site (`/`, `/blog`,
  * `/jobs`, `/about`, `/portal`) or an App page (`/feeds`, `/login`…) —
  * all plain links. Never point one at a path that is neither.
  */
 export const NAV: NavItem[] = [
   {label: 'Home', href: '/'},
+  {label: 'Hosts', href: '/hosts'},
+  {label: 'Courses', href: '/courses'},
+  {label: 'Ecosystem', href: '/ecosystem'},
   {label: 'Blog', href: '/blog'},
   {label: 'Jobs', href: '/jobs'},
+  {label: 'About', href: '/about'},
+];
+
+export const HEADER_NAV: NavItem[] = [
+  {label: 'Courses', href: '/courses'},
+  {label: 'Hangouts', href: '/ecosystem#sessions'},
+  {label: 'Meet Your Hosts', href: '/hosts'},
   {label: 'About', href: '/about'},
 ];
 
 /** The home page, top to bottom. Each block is one section; reorder or drop freely. */
 export const HOME = {
   hero: {
-    eyebrow: 'Welcome to {name}',
-    title: 'Learn, share and grow together',
-    body: 'A community for people who want to get better at what they do. Read the blog, find your next role, and join the conversation.',
+    eyebrow: 'An academy for the creatively curious',
+    title: 'The next chapter starts with access.',
+    body: 'Hangout brings you closer to the people, practice and perspective that move creative work forward.',
   },
   features: {
-    title: 'What you get',
+    title: "It doesn't have to feel like school.",
     items: [
       {
-        title: 'Real conversations',
-        body: 'Ask questions, share wins and get feedback from people who have been there.',
+        title: 'Access real-world expertise',
+        body: 'Learn from active practitioners who are still in the room, making the work and shaping what comes next.',
       },
       {
-        title: 'Practical guides',
-        body: 'Stories and how-tos on the blog, written by members and the team.',
+        title: 'Learn by doing and participating',
+        body: 'Move from watching to making through courses, sessions, challenges and honest feedback.',
       },
       {
-        title: 'Opportunities',
-        body: 'Roles shared with the community first, on the job board.',
+        title: 'Grow through community',
+        body: 'Find people who get it, share the messy middle and keep momentum beyond a single course.',
       },
     ],
   },
   quote: {
-    text: 'I joined for the advice and stayed for the people. The best decision I made this year.',
-    author: 'A happy member',
+    text: 'Hangout gave me a way into conversations I thought were closed to me. I left with better work and more confidence to show it.',
+    author: 'Maya, emerging creative · placeholder testimonial',
   },
   cta: {
-    title: 'Ready to join {name}?',
-    body: 'It takes a minute, and it is free to start.',
+    title: "Your next chapter doesn't have to happen alone.",
+    body: 'Connect with experience, gain access to the people around it and keep growing with a community that meets you where you are.',
   },
 };
 
 export const ABOUT = {
-  title: 'About {name}',
-  lede: 'Who we are, and why this community exists.',
+  title: 'A place to make your way in.',
+  lede: 'Hangout is a modern academy built around people, expertise and community-led growth.',
   sections: [
     {
-      heading: 'Our story',
-      body: '{name} started with a simple idea: people learn faster together. Replace this text with your own story.',
+      heading: 'Access is the starting point',
+      body: 'The creative world can feel full of invisible doors. Hangout exists to make the people, knowledge and experiences behind them more reachable.',
     },
     {
-      heading: 'What you will find here',
-      body: 'Conversations with people who share your interests, a blog with practical guides, and events you can join.',
+      heading: 'Practice over performance',
+      body: 'We bring active practitioners, structured learning and shared experiences together so growth becomes something you can take part in, not just watch from the outside.',
     },
     {
-      heading: 'How to take part',
-      body: 'Create an account, introduce yourself, and jump into any conversation. Everyone is welcome.',
+      heading: 'Built for the long middle',
+      body: 'Whether you are finding your first direction or looking for a fresh perspective, Hangout is designed to keep you moving with other people around you.',
     },
   ],
 };

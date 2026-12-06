@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import {staticContext} from '../server/page';
+export const prerender = true;
+const {site, viewer} = await staticContext(Astro.request);
+const pillars = [{id:'showcase', name:'Showcase', body:'A window into the work, ideas and experiments shaping creative practice now.'},{id:'interactive', name:'Interactive', body:'Challenges, prompts and shared making that turn passive inspiration into participation.'},{id:'academy', name:'Academy', body:'Structured courses and programmes that help you build a practice you can return to.'},{id:'sessions', name:'Sessions', body:'Live conversations and workshops that put you closer to real experience.'},{id:'community', name:'Community', body:'A generous, ongoing space to ask questions, share progress and find your people.'}];
+---
+<Base site={site} viewer={viewer} isStatic title="Ecosystem" description="Five ways to learn, contribute and belong at Hangout.">
+  <main class="collection-page wrap"><div class="collection-intro"><p class="eyebrow">Beyond the course</p><h1>A wider way forward.</h1><p class="section-lede">Hangout is a connected ecosystem. Follow your curiosity across five ways to learn, make, meet and keep going.</p></div><div class="ecosystem-list">{pillars.map((pillar, index) => <section id={pillar.id}><span>0{index + 1}</span><div><h2>{pillar.name}</h2><p>{pillar.body}</p></div><i>↗</i></section>)}</div><div class="ecosystem-cta"><h2>More than access.<br /><em>A place to belong.</em></h2><a class="button button-orange" href="/join">Join Hangout</a></div></main>
+</Base>
