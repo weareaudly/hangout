@@ -28,6 +28,10 @@ const name = site?.name ?? 'Community';
           <img class="showcase-slide" data-headline="Insider: 6 Things I Messed Up Cleaning Dialog" data-description="Gregory reflects on the mistakes, choices, and lessons behind cleaning dialogue for the final mix." data-cta="Watch Video" src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1600&q=85" alt="A man working at a mixing console in a recording studio" loading="lazy" />
           <img class="showcase-slide" data-headline="Breakdown Room: Anafiki Sound Design" data-description="The sound designer for award-winning biopic “Anafiki” breaks down how they painted the sonic world." data-cta="Watch Video" src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1600&q=85" alt="A sound designer working in a recording studio" loading="lazy" />
           <span class="showcase-rgb showcase-rgb-red" aria-hidden="true"></span><span class="showcase-rgb showcase-rgb-cyan" aria-hidden="true"></span>
+          <div class="showcase-controls" aria-label="Showcase controls">
+            <button class="showcase-arrow" type="button" aria-label="Previous showcase slide" data-showcase-prev><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5 7 12l7 7" /></svg></button>
+            <button class="showcase-arrow" type="button" aria-label="Next showcase slide" data-showcase-next><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7" /></svg></button>
+          </div>
           <div class="showcase-indicator" aria-label="Showcase slide 1 of 3" aria-live="polite"><span>01</span><i>/</i><span>03</span></div>
         </div>
         <div class="hero-feature-info">
@@ -55,8 +59,21 @@ const name = site?.name ?? 'Community';
             <div class="event-details"><div class="event-meta"><p class="event-type">Conversation · 60 min</p></div><div class="event-main"><h2>HO-4Q1: Storytelling Secrets</h2><p class="muted">Unpacking the choices that turn an idea into a story people remember.</p></div><div class="event-presenter"><div class="event-host"><span class="avatar avatar-orange">CM</span><span><strong>Clemency Madyangove</strong><small>Storywriter</small></span></div></div></div><span class="event-hover-cta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4V4Z" /><path d="M12 5v2m0 2v2m0 2v2" /></svg><span>Sign Me Up !</span></span>
           </a>
         </div>
-        <a class="event-link" href="/ecosystem#sessions">See all sessions <span aria-hidden="true">↗</span></a>
+        <a class="event-link" href="/ecosystem#sessions">See all hangouts <span aria-hidden="true">↗</span></a>
       </aside>
+    </section>
+
+    <section class="social-proof-section" aria-labelledby="social-proof-title">
+      <div class="wrap social-proof-inner">
+        <p id="social-proof-title" class="social-proof-label">Hosts have worked with</p>
+        <div class="brand-list" aria-label="Selected host collaborators">
+          <span class="brand-mark brand-mark-serif">A24</span>
+          <span class="brand-mark">Adobe</span>
+          <span class="brand-mark brand-mark-wide">NETFLIX</span>
+          <span class="brand-mark brand-mark-condensed">SONY</span>
+          <span class="brand-mark">Spotify</span>
+        </div>
+      </div>
     </section>
 
     <section class="home-section intro-section" id="what-is-hangout">
@@ -145,34 +162,51 @@ const name = site?.name ?? 'Community';
   const showcaseDescription = document.querySelector<HTMLElement>('.showcase-description');
   const showcaseCtas = Array.from(document.querySelectorAll<HTMLElement>('.showcase-cta-label'));
   const showcaseIndicator = document.querySelector<HTMLElement>('.showcase-indicator');
+  const showcasePrev = document.querySelector<HTMLButtonElement>('[data-showcase-prev]');
+  const showcaseNext = document.querySelector<HTMLButtonElement>('[data-showcase-next]');
   const setShowcaseImage = () => {
     const source = showcaseSlides[activeSlide]?.getAttribute('src');
     if (showcaseFrame && source) showcaseFrame.style.setProperty('--showcase-image', `url("${source}")`);
   };
   let activeSlide = 0;
+  const updateShowcase = (direction: 1 | -1) => {
+    if (showcaseSlides.length < 2) return;
+    showcaseSlides[activeSlide].classList.remove('is-active');
+    activeSlide = (activeSlide + direction + showcaseSlides.length) % showcaseSlides.length;
+    showcaseSlides[activeSlide].classList.add('is-active');
+    setShowcaseImage();
+    if (showcaseIndicator) {
+      showcaseIndicator.setAttribute('aria-label', `Showcase slide ${activeSlide + 1} of ${showcaseSlides.length}`);
+      const activeNumber = showcaseIndicator.querySelector('span');
+      if (activeNumber) activeNumber.textContent = String(activeSlide + 1).padStart(2, '0');
+    }
+    if (showcaseHeadline) {
+      showcaseHeadline.classList.add('is-changing');
+      window.setTimeout(() => {
+        showcaseHeadline.textContent = showcaseSlides[activeSlide].dataset.headline ?? '';
+        requestAnimationFrame(() => showcaseHeadline.classList.remove('is-changing'));
+      }, 280);
+    }
+    if (showcaseDescription) showcaseDescription.textContent = showcaseSlides[activeSlide].dataset.description ?? '';
+    for (const cta of showcaseCtas) cta.textContent = showcaseSlides[activeSlide].dataset.cta ?? '';
+  };
   setShowcaseImage();
-  if (showcaseSlides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    window.setInterval(() => {
-      showcaseSlides[activeSlide].classList.remove('is-active');
-      activeSlide = (activeSlide + 1) % showcaseSlides.length;
-      showcaseSlides[activeSlide].classList.add('is-active');
-      setShowcaseImage();
-      if (showcaseIndicator) {
-        showcaseIndicator.setAttribute('aria-label', `Showcase slide ${activeSlide + 1} of ${showcaseSlides.length}`);
-        const activeNumber = showcaseIndicator.querySelector('span');
-        if (activeNumber) activeNumber.textContent = String(activeSlide + 1).padStart(2, '0');
-      }
-      if (showcaseHeadline) {
-        showcaseHeadline.classList.add('is-changing');
-        window.setTimeout(() => {
-          showcaseHeadline.textContent = showcaseSlides[activeSlide].dataset.headline ?? '';
-          requestAnimationFrame(() => showcaseHeadline.classList.remove('is-changing'));
-        }, 280);
-      }
-      if (showcaseDescription) showcaseDescription.textContent = showcaseSlides[activeSlide].dataset.description ?? '';
-      for (const cta of showcaseCtas) cta.textContent = showcaseSlides[activeSlide].dataset.cta ?? '';
-    }, 15000);
-  }
+  showcasePrev?.addEventListener('click', () => updateShowcase(-1));
+  showcaseNext?.addEventListener('click', () => updateShowcase(1));
+  let touchStartX: number | null = null;
+  showcaseFrame?.addEventListener('touchstart', event => {
+    touchStartX = event.changedTouches[0]?.clientX ?? null;
+  }, {passive: true});
+  showcaseFrame?.addEventListener('touchend', event => {
+    if (touchStartX === null) return;
+    const endX = event.changedTouches[0]?.clientX;
+    if (endX === undefined) return;
+    const distance = endX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(distance) < 40) return;
+    updateShowcase(distance < 0 ? 1 : -1);
+  }, {passive: true});
+  if (showcaseSlides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) window.setInterval(() => updateShowcase(1), 15000);
 
   if (showcaseFrame && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     window.setInterval(() => {

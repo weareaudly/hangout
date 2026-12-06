@@ -59,19 +59,17 @@ const back = encodeURIComponent(`${path}${Astro.url.search}`);
         <a href="/" class="brand hangouts-brand" aria-label="Hangouts home">
           <img class="hangouts-logo" src="/ho-emblem-wordmark.png" alt="Hangouts" />
         </a>
-        <nav class="site-nav" aria-label="Main">
+        <nav class="site-nav" id="mobile-nav" aria-label="Main">
           {HEADER_NAV.map(item => (
             <a href={item.href} class:list={{active: active(item.href)}}>
               {item.label}
             </a>
           ))}
+          {viewer.state === 'member' && <a class="mobile-portal-link" href="/portal">Access Portal</a>}
         </nav>
         <div class="session" data-session>
           {viewer.state === 'member' ? (
             <>
-              <a class="button ghost small-button" href="/feeds">
-                Community
-              </a>
               <span class="viewer" title={viewer.name ?? ''}>
                 {viewer.avatar ? (
                   <img src={viewer.avatar} alt="" width="28" height="28" />
@@ -81,6 +79,9 @@ const back = encodeURIComponent(`${path}${Astro.url.search}`);
                   </span>
                 )}
               </span>
+              <a class="button ghost small-button" href="/portal">
+                Access Portal
+              </a>
               {viewer.preview ? (
                 <span class="chip" title="Editor preview: a stand-in signed-in member">Preview</span>
               ) : (
@@ -94,16 +95,15 @@ const back = encodeURIComponent(`${path}${Astro.url.search}`);
               Finish joining
             </a>
           ) : (
-            <>
-              <a class="button link small-button" href={`/login?redirectTo=${back}`}>
-                Log in
-              </a>
-              <a class="button small-button" href={`/join?redirectTo=${back}`}>
-                Join
-              </a>
-            </>
+            <a class="button link small-button mobile-sign-in" href={`/login?redirectTo=${back}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3" /><path d="M5 19c.8-3.1 3.1-4.7 7-4.7s6.2 1.6 7 4.7" /></svg>
+              <span>Sign In</span>
+            </a>
           )}
         </div>
+        <button class="mobile-menu-toggle" type="button" aria-label="Open menu" aria-controls="mobile-nav" aria-expanded="false" data-mobile-menu-toggle>
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </header>
 
@@ -123,7 +123,24 @@ const back = encodeURIComponent(`${path}${Astro.url.search}`);
       import {logout, refreshSession} from '../platform/browser';
       import {hydrateStaticPage} from '../platform/static-page';
 
-      if (document.body.dataset.static === '1') void hydrateStaticPage();
+      if (document.body.dataset.static === '1') {
+        void hydrateStaticPage().then(() => {
+          const dashboardLink = document.querySelector<HTMLAnchorElement>('[data-session] a.button.ghost[href="/feeds"]');
+          if (!dashboardLink) return;
+          dashboardLink.href = '/portal';
+          dashboardLink.textContent = 'Access Portal';
+          const profilePicture = dashboardLink.parentElement?.querySelector('.viewer');
+          profilePicture?.insertAdjacentElement('afterend', dashboardLink);
+          if (!mobileNav?.querySelector('.mobile-portal-link')) {
+            const portalLink = document.createElement('a');
+            portalLink.className = 'mobile-portal-link';
+            portalLink.href = '/portal';
+            portalLink.textContent = 'Access Portal';
+            mobileNav?.append(portalLink);
+            portalLink.addEventListener('click', () => setMenuOpen(false));
+          }
+        });
+      }
 
       // The server saw an expired access token but a refresh cookie: refresh
       // ONCE in the browser (the server never does), then re-render signed in.
@@ -160,6 +177,24 @@ const back = encodeURIComponent(`${path}${Astro.url.search}`);
           void logout();
         })
       );
+
+      const menuToggle = document.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
+      const siteHeader = document.querySelector<HTMLElement>('.site-header');
+      const mobileNav = document.querySelector<HTMLElement>('#mobile-nav');
+      const updateHeaderState = () => siteHeader?.classList.toggle('is-scrolled', window.scrollY > 12);
+      updateHeaderState();
+      window.addEventListener('scroll', updateHeaderState, {passive: true});
+      const setMenuOpen = (open: boolean) => {
+        siteHeader?.classList.toggle('menu-open', open);
+        menuToggle?.setAttribute('aria-expanded', String(open));
+        menuToggle?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        document.body.style.overflow = open ? 'hidden' : '';
+      };
+      menuToggle?.addEventListener('click', () => setMenuOpen(!siteHeader?.classList.contains('menu-open')));
+      mobileNav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenuOpen(false)));
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') setMenuOpen(false);
+      });
 
       // A search / filter form (GET) navigates: show its button busy until the next page.
       document.addEventListener('submit', event => {
