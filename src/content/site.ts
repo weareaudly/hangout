@@ -44,16 +44,16 @@ export const HOME = {
     title: '“It’s a school that doesn’t have to feel like school.”',
     items: [
       {
-        title: 'Access real-world working professionals',
-        body: 'Learn from active practitioners who are still in the room, making the work and shaping what comes next.',
+        title: 'Access active industry professionals',
+        body: 'Learn from active practitioners. Gain access to professional knowledge, experience, insights and perspectives that extend beyond conventional instruction.',
       },
       {
-        title: 'Learn by doing and participating',
-        body: 'Move from watching to making through courses, sessions, challenges and honest feedback.',
+        title: 'Learning by doing',
+        body: 'Develop through structured courses, practical challenges, project feedback, workshops and shared creative experiences.',
       },
       {
         title: 'Grow through community',
-        body: 'Find people who get it, share the messy middle and keep momentum beyond a single course.',
+        body: 'Connect with people who share your interests, exchange ideas, collaborate and develop alongside others in your discipline.',
       },
     ],
   },
