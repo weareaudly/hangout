@@ -83,6 +83,15 @@ export interface Member {
   role: string | null;
 }
 
+export interface Channel {
+  id: number;
+  name: string;
+  slug: string;
+  type: string;
+  emoji: string | null;
+  icon: string | null;
+}
+
 export interface UploadRow {
   id: number;
   url: string;
@@ -90,4 +99,17 @@ export interface UploadRow {
   fileType: string;
   fileSize: number;
   createdAt: string;
+}
+
+export interface FeedbackSubmission {
+  id: number;
+  hostProfileIds: number[];
+  title: string;
+  workUrl: string;
+  brief: string;
+  packageKey: string;
+  paymentStatus: string;
+  reviewStatus: string;
+  createdAt: string;
+  updatedAt: string;
 }
