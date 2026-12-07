@@ -108,12 +108,34 @@ const name = site?.name ?? 'Community';
             <h2>{HOME.features.title}</h2>
             <p class="section-lede">A more human way to learn: close enough to real work to feel useful, open enough to make room for your own direction.</p>
           </div>
-          <div class="intro-part intro-image"><img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=85" alt="A sunlit creative studio with people gathered around a table" loading="lazy" /></div>
-          <div class="intro-part intro-image"><img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=900&q=85" alt="A sound designer working in a recording studio" loading="lazy" /></div>
-        </div>
-
-        <div class="intro-bottom">
-          {HOME.features.items.map((feature, i) => <article><span>0{i + 1}</span><div><h3>{feature.title}</h3><p>{feature.body}</p></div></article>)}
+          <div class="intro-part intro-slider system-slider" data-slider="systems" aria-label="Hangout platform systems">
+            <div class="slider-viewport">
+              <article class="system-slide is-active" data-slide>
+                <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=85" alt="Hangout platform sessions interface placeholder" loading="lazy" />
+              </article>
+              <article class="system-slide" data-slide>
+                <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=85" alt="Hangout platform courses interface placeholder" loading="lazy" />
+              </article>
+              <article class="system-slide" data-slide>
+                <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=900&q=85" alt="Hangout platform community interface placeholder" loading="lazy" />
+              </article>
+            </div>
+            <div class="intro-slider-controls">
+              <button class="intro-slider-arrow" type="button" aria-label="Previous platform system" data-slider-prev="systems">←</button>
+              <span class="intro-slider-count" aria-live="polite"><b data-slider-current="systems">01</b> / 03</span>
+              <button class="intro-slider-arrow" type="button" aria-label="Next platform system" data-slider-next="systems">→</button>
+            </div>
+          </div>
+          <div class="intro-part intro-slider value-slider" data-slider="values" aria-label="Hangout values">
+            <div class="slider-viewport">
+              {HOME.features.items.map((feature, i) => <article class={`value-slide${i === 0 ? ' is-active' : ''}`} data-slide><span>0{i + 1}</span><h3>{feature.title}</h3><p>{feature.body}</p></article>)}
+            </div>
+            <div class="intro-slider-controls">
+              <button class="intro-slider-arrow" type="button" aria-label="Previous Hangout value" data-slider-prev="values">←</button>
+              <span class="intro-slider-count" aria-live="polite"><b data-slider-current="values">01</b> / 03</span>
+              <button class="intro-slider-arrow" type="button" aria-label="Next Hangout value" data-slider-next="values">→</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -186,6 +208,34 @@ const name = site?.name ?? 'Community';
       list.append(card);
     }
     return data.posts.length;
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-slider]').forEach(slider => {
+    const slides = Array.from(slider.querySelectorAll<HTMLElement>('[data-slide]'));
+    const current = slider.querySelector<HTMLElement>('[data-slider-current]');
+    if (slides.length < 2) return;
+    let active = slides.findIndex(slide => slide.classList.contains('is-active'));
+    if (active < 0) active = 0;
+    slides.forEach((slide, index) => slide.setAttribute('aria-hidden', String(index !== active)));
+    const setActive = (next: number) => {
+      slides[active]?.classList.remove('is-active');
+      active = (next + slides.length) % slides.length;
+      slides[active]?.classList.add('is-active');
+      slides.forEach((slide, index) => slide.setAttribute('aria-hidden', String(index !== active)));
+      if (current) current.textContent = String(active + 1).padStart(2, '0');
+    };
+    slider.querySelector<HTMLButtonElement>('[data-slider-prev]')?.addEventListener('click', () => setActive(active - 1));
+    slider.querySelector<HTMLButtonElement>('[data-slider-next]')?.addEventListener('click', () => setActive(active + 1));
+    let touchStartX: number | null = null;
+    const viewport = slider.querySelector<HTMLElement>('.slider-viewport');
+    viewport?.addEventListener('touchstart', event => { touchStartX = event.changedTouches[0]?.clientX ?? null; }, {passive: true});
+    viewport?.addEventListener('touchend', event => {
+      if (touchStartX === null) return;
+      const endX = event.changedTouches[0]?.clientX;
+      const distance = endX === undefined ? 0 : endX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(distance) >= 40) setActive(active + (distance < 0 ? 1 : -1));
+    }, {passive: true});
   });
 
   const showcaseSlides = Array.from(document.querySelectorAll<HTMLElement>('.showcase-slide'));
