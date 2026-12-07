@@ -848,7 +848,7 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.05; }
 .events-panel:has(.event-card:hover) .event-card:not(:hover), .events-panel:has(.event-card:focus-visible) .event-card:not(:focus-visible) { filter: blur(1px); opacity: .72; transition-delay: 1.7s; }
 .events-panel .event-card:hover, .events-panel .event-card:focus-visible { z-index: 5; }
 @media (prefers-reduced-motion: reduce) { .events-panel .event-card::before, .events-panel .event-hover-cta { transition-duration: 0.01ms; transition-delay: 0ms; } .events-panel .event-hover-cta svg { animation: none; } }
-.events-panel .event-card .event-presenter-card { grid-column: 2; grid-row: 1; align-self: center; justify-self: center; width: 100px; height: 96px; background-position: center; background-size: cover; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); filter: grayscale(1); }
+.events-panel .event-card .event-presenter-card { grid-column: 2; grid-row: 1; align-self: center; justify-self: center; width: 100px; height: 96px; background-position: center; background-size: cover; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); filter: grayscale(1); }
 .events-panel .event-card .event-presenter-card, .events-panel .event-card .event-date { position: relative; left: -8px; }
 .events-panel .event-card:nth-child(1) .event-presenter-card { background-image: url('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&h=192&q=80'); }
 .events-panel .event-card:nth-child(2) .event-presenter-card { background-image: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&h=192&q=80'); }
@@ -867,7 +867,7 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.05; }
 .events-panel .event-card .event-main .muted { display: none; }
 .events-panel .event-hover-cta::after { grid-column: 1; grid-row: 1 / span 2; display: block; width: 100%; max-width: 28ch; justify-self: stretch; color: #4b514e; font-size: .84rem; font-weight: 400; letter-spacing: 0; line-height: 1.35; text-align: left; text-transform: none; }
 .events-panel .event-card:nth-child(1) .event-hover-cta::after { content: 'Join us as we explore better communication with Tino.'; }
-.events-panel .event-card:nth-child(2) .event-hover-cta::after { content: 'Join us as we explore color choices with Vusa.'; }
+.events-panel .event-card:nth-child(2) .event-hover-cta::after { content: 'Join us as we explore color choices with Simdoc.'; }
 .events-panel .event-card:nth-child(3) .event-hover-cta::after { content: 'Join us as we unpack storytelling with Clemency.'; }
 .events-panel .event-card .event-host { margin: 0; }
 .events-panel .event-card .event-host > span:last-child { display: block; min-width: 0; }
@@ -915,6 +915,8 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.05; }
 .social-proof-section { position: relative; overflow: hidden; min-height: 390px; display: grid; place-items: center; color: #fff; background: #000; border-top: 0; border-bottom: 1px solid #202020; isolation: isolate; }
 .social-proof-backdrop { position: absolute; inset: 0; z-index: -2; background: #000; }
 .social-proof-section::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.2), rgba(0,0,0,0) 45%, rgba(0,0,0,.45)); pointer-events: none; }
+.social-proof-backdrop::before { content: ''; position: absolute; inset: -18%; background-image: radial-gradient(circle, rgba(251,252,248,.42) 0 1.2px, transparent 1.8px), radial-gradient(circle, rgba(251,252,248,.25) 0 1px, transparent 1.6px), radial-gradient(circle, rgba(251,252,248,.18) 0 .8px, transparent 1.4px); background-position: 0 0, 31px 17px, 67px 43px; background-size: 79px 69px, 113px 97px, 157px 131px; opacity: .42; pointer-events: none; animation: brand-particle-drift 24s linear infinite; }
+@keyframes brand-particle-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(28px, -18px, 0); } }
 .social-proof-inner { width: 100%; min-width: 0; padding: 105px 0 110px; text-align: center; }
 .social-proof-label { margin: 0 auto 62px; color: rgba(255,255,255,.92); font-size: clamp(1.1rem, 1.8vw, 1.5rem); letter-spacing: -.03em; text-align: center; }
 .brand-rail { position: relative; display: flex; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; }
@@ -981,6 +983,7 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.05; }
 .value-slider { padding-bottom: 0; }
 @media (max-width: 700px) { .social-proof-section { min-height: 310px; }.social-proof-inner { padding: 78px 0 82px; }.social-proof-label { margin-bottom: 42px; padding: 0 20px; }.brand-list { gap: 48px; padding: 0 28px; } }
 @media (prefers-reduced-motion: reduce) { .brand-list { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) { .social-proof-backdrop::before { animation: none; } }
 
 /* Keep the proof band supportive between the hero and the main introduction. */
 .social-proof-section { min-height: 250px; background: #0d0e10; }
