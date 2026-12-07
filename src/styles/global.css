@@ -1002,10 +1002,10 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.05; }
 .intro-slider-arrow:hover { border-color: #fff; background: rgba(255,255,255,.1); transform: translateY(-2px); }
 .intro-slider-arrow:focus-visible { outline-color: var(--teal); }
 .value-slider { padding: 38px 28px 70px; border-left: 1px solid #394042; }
-.value-slide { padding: 2px 0 0; }
-.value-slide > span { color: var(--accent); font-size: .7rem; letter-spacing: .1em; }
-.value-slide h3 { max-width: 8ch; margin: 34px 0 20px; color: #fff; font-size: clamp(2rem, 3.2vw, 3.25rem); line-height: .96; }
-.value-slide p { max-width: 27ch; margin: 0; color: #aeb8b3; line-height: 1.55; }
+.value-slide { display: flex; flex-direction: column; min-height: 100%; box-sizing: border-box; padding: 2px 0 0; }
+.value-slide > span { color: var(--accent); font-size: clamp(1rem, 1.5vw, 1.35rem); font-weight: 500; letter-spacing: .1em; }
+.value-slide h3 { max-width: 16ch; margin: auto 0 12px; color: #fff; font-size: clamp(1.45rem, 2.2vw, 2.15rem); line-height: 1; }
+.value-slide p { max-width: 38ch; margin: 0; color: #aeb8b3; font-size: .88rem; line-height: 1.45; }
 .value-slider .intro-slider-controls { right: 28px; bottom: 20px; }
 
 @media (max-width: 800px) { .value-slider { padding: 36px 0 70px; border-left: 0; border-top: 1px solid #394042; } }

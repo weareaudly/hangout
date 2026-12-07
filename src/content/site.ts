@@ -44,7 +44,7 @@ export const HOME = {
     title: "It doesn't have to feel like school.",
     items: [
       {
-        title: 'Access real-world expertise',
+        title: 'Access real-world working professionals',
         body: 'Learn from active practitioners who are still in the room, making the work and shaping what comes next.',
       },
       {
