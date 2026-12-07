@@ -252,7 +252,8 @@ const name = site?.name ?? 'Community';
       const endX = event.changedTouches[0]?.clientX;
       const distance = endX === undefined ? 0 : endX - touchStartX;
       touchStartX = null;
-      if (distance <= -40) setActive(active + 1);
+      if (Math.abs(distance) < 40) return;
+      setActive(active + (distance < 0 ? 1 : -1));
     }, {passive: true});
   });
 
