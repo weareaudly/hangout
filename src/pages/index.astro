@@ -39,8 +39,8 @@ const name = site?.name ?? 'Community';
             <h1 class="showcase-headline">It doesn’t have to feel like school.</h1>
             <p class="showcase-description">{HOME.hero.body}</p>
           </div>
-          <div class="actions" data-guest-only><a class="button button-orange" href="/join"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" /></svg><span class="showcase-cta-label">Discover</span></a></div>
-          <div class="actions" data-member-only hidden><a class="button button-orange" href="/feeds"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" /></svg><span class="showcase-cta-label">Discover</span></a></div>
+          <div class="actions" data-guest-only><a class="button button-orange" href="/join"><span class="showcase-cta-label">Discover</span><span class="showcase-cta-icon" aria-hidden="true">↗</span></a></div>
+          <div class="actions" data-member-only hidden><a class="button button-orange" href="/feeds"><span class="showcase-cta-label">Discover</span><span class="showcase-cta-icon" aria-hidden="true">↗</span></a></div>
         </div>
       </div>
       <aside class="events-panel" aria-label="Upcoming sessions">
@@ -106,7 +106,8 @@ const name = site?.name ?? 'Community';
           <div class="intro-part intro-text">
             <h3>What is Hangout?</h3>
             <h2>{HOME.features.title}</h2>
-            <p class="section-lede">A more human way to learn: close enough to real work to feel useful, open enough to make room for your own direction.</p>
+            <p class="section-lede">Hangout is a modern academy built around people, expertise, and community-led growth. We bring together active practitioners, structured learning, and shared experiences to create a more engaging way to learn, connect, and develop your craft.</p>
+            <a class="event-link" href="/ecosystem"><span>Discover</span> <span aria-hidden="true">↗</span></a>
           </div>
           <div class="intro-part intro-slider system-slider" data-slider="systems" aria-label="Hangout platform systems">
             <div class="slider-viewport">
@@ -121,9 +122,9 @@ const name = site?.name ?? 'Community';
               </article>
             </div>
             <div class="intro-slider-controls">
-              <button class="intro-slider-arrow" type="button" aria-label="Previous platform system" data-slider-prev="systems">←</button>
-              <span class="intro-slider-count" aria-live="polite"><b data-slider-current="systems">01</b> / 03</span>
-              <button class="intro-slider-arrow" type="button" aria-label="Next platform system" data-slider-next="systems">→</button>
+              <button class="intro-slider-bar is-active" type="button" aria-label="Show platform system 1" aria-current="true" data-slider-to="0"></button>
+              <button class="intro-slider-bar" type="button" aria-label="Show platform system 2" aria-current="false" data-slider-to="1"></button>
+              <button class="intro-slider-bar" type="button" aria-label="Show platform system 3" aria-current="false" data-slider-to="2"></button>
             </div>
           </div>
           <div class="intro-part intro-slider value-slider" data-slider="values" aria-label="Hangout values">
@@ -131,9 +132,7 @@ const name = site?.name ?? 'Community';
               {HOME.features.items.map((feature, i) => <article class={`value-slide${i === 0 ? ' is-active' : ''}`} data-slide><span>0{i + 1}</span><h3>{feature.title}</h3><p>{feature.body}</p></article>)}
             </div>
             <div class="intro-slider-controls">
-              <button class="intro-slider-arrow" type="button" aria-label="Previous Hangout value" data-slider-prev="values">←</button>
-              <span class="intro-slider-count" aria-live="polite"><b data-slider-current="values">01</b> / 03</span>
-              <button class="intro-slider-arrow" type="button" aria-label="Next Hangout value" data-slider-next="values">→</button>
+              {HOME.features.items.map((_, i) => <button class={`intro-slider-bar${i === 0 ? ' is-active' : ''}`} type="button" aria-label={`Show Hangout value ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'} data-slider-to={i}></button>)}
             </div>
           </div>
         </div>
@@ -212,20 +211,39 @@ const name = site?.name ?? 'Community';
 
   document.querySelectorAll<HTMLElement>('[data-slider]').forEach(slider => {
     const slides = Array.from(slider.querySelectorAll<HTMLElement>('[data-slide]'));
-    const current = slider.querySelector<HTMLElement>('[data-slider-current]');
     if (slides.length < 2) return;
     let active = slides.findIndex(slide => slide.classList.contains('is-active'));
     if (active < 0) active = 0;
-    slides.forEach((slide, index) => slide.setAttribute('aria-hidden', String(index !== active)));
+    const indicators = Array.from(slider.querySelectorAll<HTMLButtonElement>('[data-slider-to]'));
+    const sync = () => {
+      slides.forEach((slide, index) => slide.setAttribute('aria-hidden', String(index !== active)));
+      indicators.forEach((indicator, index) => {
+        const selected = index === active;
+        indicator.classList.toggle('is-active', selected);
+        indicator.setAttribute('aria-current', String(selected));
+      });
+    };
+    sync();
     const setActive = (next: number) => {
       slides[active]?.classList.remove('is-active');
       active = (next + slides.length) % slides.length;
       slides[active]?.classList.add('is-active');
-      slides.forEach((slide, index) => slide.setAttribute('aria-hidden', String(index !== active)));
-      if (current) current.textContent = String(active + 1).padStart(2, '0');
+      sync();
     };
-    slider.querySelector<HTMLButtonElement>('[data-slider-prev]')?.addEventListener('click', () => setActive(active - 1));
-    slider.querySelector<HTMLButtonElement>('[data-slider-next]')?.addEventListener('click', () => setActive(active + 1));
+    indicators.forEach((indicator, index) => indicator.addEventListener('click', () => setActive(index)));
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let isPaused = false;
+      slider.addEventListener('mouseenter', () => { isPaused = true; });
+      slider.addEventListener('mouseleave', () => { isPaused = false; });
+      slider.addEventListener('focusin', () => { isPaused = true; });
+      slider.addEventListener('focusout', event => {
+        if (!slider.contains(event.relatedTarget as Node | null)) isPaused = false;
+      });
+      const rotationDelay = slider.dataset.slider === 'systems' ? 12000 : 8000;
+      window.setInterval(() => {
+        if (!isPaused) setActive(active + 1);
+      }, rotationDelay);
+    }
     let touchStartX: number | null = null;
     const viewport = slider.querySelector<HTMLElement>('.slider-viewport');
     viewport?.addEventListener('touchstart', event => { touchStartX = event.changedTouches[0]?.clientX ?? null; }, {passive: true});
@@ -234,7 +252,7 @@ const name = site?.name ?? 'Community';
       const endX = event.changedTouches[0]?.clientX;
       const distance = endX === undefined ? 0 : endX - touchStartX;
       touchStartX = null;
-      if (Math.abs(distance) >= 40) setActive(active + (distance < 0 ? 1 : -1));
+      if (distance <= -40) setActive(active + 1);
     }, {passive: true});
   });
 

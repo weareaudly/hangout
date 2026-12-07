@@ -41,7 +41,7 @@ export const HOME = {
     body: 'Hangout brings you closer to the people, practice and perspective that move creative work forward.',
   },
   features: {
-    title: "It doesn't have to feel like school.",
+    title: '“It’s a school that doesn’t have to feel like school.”',
     items: [
       {
         title: 'Access real-world working professionals',
