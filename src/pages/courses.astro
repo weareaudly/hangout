@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import {staticContext} from '../server/page';
+export const prerender = true;
+const {site, viewer} = await staticContext(Astro.request);
+---
+<Base site={site} viewer={viewer} isStatic title="Courses" description="Practical courses and programmes for creative growth.">
+  <main class="collection-page wrap"><div class="collection-intro"><p class="eyebrow">The academy</p><h1>Make the work. Find your way.</h1><p class="section-lede">Cohorts, workshops and focused practice for people who are ready to move from intention to momentum.</p></div><div class="course-list-page"><a class="course-feature" href="/join"><img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1400&q=85" alt="Team gathered for a workshop" /><span class="course-number">Featured · 8 weeks</span><div><h2>The Creative Practice</h2><p>Build a repeatable way of making work you believe in, with a small group and a host who has done it too.</p><span class="button button-orange">Join Hangout to enquire</span></div></a><article class="course-row"><span>02 / Studio · 4 weeks</span><div><h2>Find Your Point of View</h2><p>Turn instincts into a clearer creative voice.</p></div><a class="text-link" href="/join">Join to learn more ↗</a></article><article class="course-row"><span>03 / Workshop · 6 weeks</span><div><h2>From Idea to In The World</h2><p>Give good ideas the shape and momentum to travel.</p></div><a class="text-link" href="/join">Join to learn more ↗</a></article><article class="course-row"><span>04 / Lab · 3 weeks</span><div><h2>Creative Feedback, Better</h2><p>Learn how to ask for, give and use feedback without losing the thread.</p></div><a class="text-link" href="/join">Join to learn more ↗</a></article></div><p class="placeholder-note">Course names, schedules and pricing are sample content for the mockup and should be replaced.</p></main>
+</Base>

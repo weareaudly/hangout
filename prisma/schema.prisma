@@ -71,3 +71,22 @@ model Upload {
   @@index([profileId, id])
   @@map("uploads")
 }
+
+/// A member's Feedback Machine request. Payment is deliberately represented
+/// as a state so a checkout can be linked later without changing submissions.
+model FeedbackSubmission {
+  id            Int      @id @default(autoincrement())
+  profileId     Int      @map("profile_id")
+  hostProfileIds Int[]    @default([]) @map("host_profile_ids")
+  title         String   @db.VarChar(160)
+  workUrl       String   @map("work_url") @db.VarChar(1000)
+  brief         String   @db.VarChar(4000)
+  packageKey    String   @default("standard") @map("package_key") @db.VarChar(40)
+  paymentStatus String   @default("awaiting_payment") @map("payment_status") @db.VarChar(24)
+  reviewStatus  String   @default("not_started") @map("review_status") @db.VarChar(24)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([profileId, id])
+  @@map("feedback_submissions")
+}

@@ -40,7 +40,7 @@ const [featured, ...rest] = page === 1 && !search ? posts : [null, ...posts];
       <p class="pub-tagline">Stories, guides and updates from the community.</p>
       {
         viewer.state !== 'member' && (
-          <a class="button" href="/register?redirectTo=%2Fblog">
+          <a class="button" href="/join?redirectTo=%2Fblog">
             Join {name}
           </a>
         )

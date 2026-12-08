@@ -5,6 +5,8 @@ import {config} from '../platform/config';
 import {problem, sameOrigin} from '../platform/guards';
 import {isPreview} from '../platform/api';
 import {jobRoutes, MANAGE_JOBS} from './routes/jobs';
+import {channelRoutes} from './routes/channels';
+import {feedbackRoutes} from './routes/feedback';
 import {memberRoutes} from './routes/members';
 import {postRoutes} from './routes/posts';
 import {siteRoutes} from './routes/site';
@@ -62,6 +64,8 @@ export const app = new Hono()
   .route('/site', siteRoutes)
   .route('/posts', postRoutes)
   .route('/jobs', jobRoutes)
+  .route('/channels', channelRoutes)
+  .route('/feedback', feedbackRoutes)
   .route('/members', memberRoutes)
   .route('/uploads', uploadRoutes)
 

@@ -12,10 +12,30 @@ import type {AppType} from '../server/app';
  */
 export const api = hc<AppType>('/', {headers: xsrfHeader})['site-api'];
 
+export function errorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
+  if (error instanceof Error && typeof error.message === 'string' && error.message.trim()) return error.message;
+  if (typeof error === 'string' && error.trim()) return error;
+  if (error && typeof error === 'object') {
+    const value = error as {message?: unknown; error?: unknown};
+    if (typeof value.message === 'string' && value.message.trim()) return value.message;
+    if (typeof value.error === 'string' && value.error.trim()) return value.error;
+    try {
+      const serialized = JSON.stringify(error);
+      if (serialized && serialized !== '{}') return serialized;
+    } catch {
+      // Keep the readable fallback when an error object cannot be serialized.
+    }
+  }
+  return fallback;
+}
+
 /** The JSON body of a Site API response, or an Error carrying its message. */
 export async function read<T>(response: Promise<Response>): Promise<T> {
   const res = await response;
-  const body = (await res.json().catch(() => null)) as (T & {message?: string}) | null;
-  if (!res.ok) throw new Error(body?.message ?? `Request failed (${res.status})`);
+  const body = (await res.json().catch(() => null)) as (T & {message?: unknown; error?: unknown}) | null;
+  if (!res.ok) {
+    const message = errorMessage(body, `Request failed (${res.status})`);
+    throw new Error(message);
+  }
   return body as T;
 }
