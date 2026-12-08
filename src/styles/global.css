@@ -1055,6 +1055,30 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.05; }
 .intro-section { padding-top: 0; }
 .intro-text { padding-top: 50px; }
 
+/* Keep the intro panels contained as the viewport gets narrower. */
+.intro-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.intro-part { min-width: 0; }
+
+@media (max-width: 960px) {
+  .intro-top { grid-template-columns: 1fr; margin-left: 0; margin-right: 0; }
+  .intro-slider { height: auto; min-height: 0; aspect-ratio: auto; }
+  .intro-slider .slider-viewport { height: auto; min-height: 0; aspect-ratio: auto; }
+  .system-slider .slider-viewport { aspect-ratio: 1; }
+  .value-slider { min-height: 360px; padding: 28px 20px 70px; }
+  .value-slider .slider-viewport { min-height: 260px; }
+}
+
+/* Size the image from its grid column, never the other way around. */
+@media (min-width: 961px) {
+  .intro-top { align-items: stretch; }
+  .intro-slider { width: 100%; max-width: 100%; height: auto; min-height: 0; }
+  .system-slider { aspect-ratio: auto; }
+  .system-slider .slider-viewport { height: 100%; aspect-ratio: auto; }
+  .value-slider { align-self: stretch; display: flex; flex-direction: column; aspect-ratio: auto; min-height: 0; }
+  .value-slider .slider-viewport { display: flex; flex: 1; min-height: 0; }
+  .value-slider .value-slide.is-active { flex: 1; min-height: 0; }
+}
+
 @media (min-width: 521px) and (max-width: 960px) {
   .home-hero { grid-template-columns: 1fr; padding-left: 0; padding-right: 0; }
   .hero-feature-column { margin-left: 0; min-height: 570px; }
