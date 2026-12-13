@@ -8,7 +8,7 @@ import {CODENAMES} from '../../platform/permissions';
 /**
  * The job board, stored in the Site Database (table `jobs`).
  *
- * Public (the `/jobs` pages render these on the server):
+ * Members only (the portal's Jobs screen, `/portal/jobs`):
  *   GET /site-api/jobs?search=&type=&remote=&before=   open jobs, newest first
  *   GET /site-api/jobs/:slug                           one open job
  *
@@ -131,7 +131,7 @@ function jobBody(partial: boolean) {
 
 export const jobRoutes = new Hono()
   // ---- public ---------------------------------------------------------------
-  .get('/', listQuery, withDb, async c => {
+  .get('/', listQuery, withViewer, requireMember, withDb, async c => {
     const {search, type, remote, before} = c.req.valid('query');
     const cursor = cursorOf(before);
     const rows = await c.var.db.job.findMany({
@@ -178,7 +178,7 @@ export const jobRoutes = new Hono()
     return c.json({job: {...row, createdAt: row.createdAt.toISOString()} satisfies Job});
   })
 
-  .get('/:slug', withDb, async c => {
+  .get('/:slug', withViewer, requireMember, withDb, async c => {
     const row = await c.var.db.job.findFirst({
       select: jobSelect,
       where: {slug: c.req.param('slug'), status: 'open'},

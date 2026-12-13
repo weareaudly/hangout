@@ -7,6 +7,9 @@ import {isPreview} from '../platform/api';
 import {jobRoutes, MANAGE_JOBS} from './routes/jobs';
 import {channelRoutes} from './routes/channels';
 import {feedbackRoutes} from './routes/feedback';
+import {goalRoutes, MANAGE_GOALS} from './routes/goals';
+import {showcaseRoutes} from './routes/showcase';
+import {hostNoteRoutes, MANAGE_HOST_NOTES} from './routes/host-notes';
 import {memberRoutes} from './routes/members';
 import {postRoutes} from './routes/posts';
 import {siteRoutes} from './routes/site';
@@ -28,6 +31,8 @@ import {getViewer, getViewerPermissions, grants} from '../platform/viewer';
  *   *    /posts/...     the community's blog (public API)      routes/posts.ts
  *   *    /jobs/...      the job board (Site Database)          routes/jobs.ts
  *   GET  /members      members directory (Community Key)      routes/members.ts
+ *   *    /host-notes   hosts' notes to members (Site Database) routes/host-notes.ts
+ *   *    /goals        members' goals, set by hosts (Site DB)  routes/goals.ts
  *   *    /uploads       a member's files (Site Database)       routes/uploads.ts
  *
  * Add a feature as a new `routes/<name>.ts` and one `.route()` line below,
@@ -57,7 +62,11 @@ export const app = new Hono()
     ]);
     c.header('Cache-Control', 'private, no-store');
     const permissions = viewer.state === 'member' ? perms : new Set<string>();
-    const abilities: Abilities = {manageJobs: grants(permissions, MANAGE_JOBS)};
+    const abilities: Abilities = {
+      manageJobs: grants(permissions, MANAGE_JOBS),
+      manageHostNotes: grants(permissions, MANAGE_HOST_NOTES),
+      manageGoals: grants(permissions, MANAGE_GOALS),
+    };
     return c.json({viewer, abilities});
   })
 
@@ -66,7 +75,10 @@ export const app = new Hono()
   .route('/jobs', jobRoutes)
   .route('/channels', channelRoutes)
   .route('/feedback', feedbackRoutes)
+  .route('/goals', goalRoutes)
   .route('/members', memberRoutes)
+  .route('/showcase', showcaseRoutes)
+  .route('/host-notes', hostNoteRoutes)
   .route('/uploads', uploadRoutes)
 
   .notFound(c => c.json(problem('not_found', 'No such Site API route.'), 404))

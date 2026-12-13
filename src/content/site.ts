@@ -13,7 +13,7 @@ export interface NavItem {
 
 /**
  * Site navigation. Every href is either a page of THIS site (`/`, `/blog`,
- * `/jobs`, `/about`, `/portal`) or an App page (`/feeds`, `/login`…) —
+ * `/about`, `/portal`) or an App page (`/feeds`, `/login`…) —
  * all plain links. Never point one at a path that is neither.
  */
 export const NAV: NavItem[] = [
@@ -22,7 +22,6 @@ export const NAV: NavItem[] = [
   {label: 'Courses', href: '/courses'},
   {label: 'Ecosystem', href: '/ecosystem'},
   {label: 'Blog', href: '/blog'},
-  {label: 'Jobs', href: '/jobs'},
   {label: 'About', href: '/about'},
 ];
 

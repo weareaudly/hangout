@@ -2,22 +2,42 @@ import {Hono} from 'hono';
 import {validator} from 'hono/validator';
 
 import type {FeedbackSubmission} from '../../lib/types';
+import {Prisma} from '../../generated/prisma/client';
 import {communityGet} from '../../platform/api';
 import {platformProblem, problem, requireMember, withDb, withViewer} from '../../platform/guards';
 
 const PAGE_SIZE = 20;
-const select = {
-  id: true,
-  hostProfileIds: true,
-  title: true,
-  workUrl: true,
-  brief: true,
-  packageKey: true,
-  paymentStatus: true,
-  reviewStatus: true,
-  createdAt: true,
-  updatedAt: true,
-} as const;
+
+/*
+ * `host_profile_ids` is an `int4[]` column. `@prisma/adapter-ppg` 7.10 neither
+ * parses it on read (it returns the raw `"{1,2}"` text, and Prisma's `.map`
+ * then throws) nor serializes it on write (it sends `"1,2"`). So every query
+ * that touches the column is raw SQL that moves the array as text
+ * (`'{1,2}'::int4[]` in, `array_to_string(...)` out). Every other column is
+ * read the same way so one row shape serves both routes.
+ */
+const COLUMNS = Prisma.sql`id, array_to_string(host_profile_ids, ',') AS host_ids, title, work_url, brief,
+  package_key, payment_status, review_status, created_at, updated_at`;
+
+type FeedbackRow = {
+  id: number; host_ids: string | null; title: string; work_url: string; brief: string; package_key: string;
+  payment_status: string; review_status: string; created_at: Date | string; updated_at: Date | string;
+};
+
+const iso = (value: Date | string) => new Date(value).toISOString();
+
+const toSubmission = (row: FeedbackRow): FeedbackSubmission => ({
+  id: Number(row.id),
+  hostProfileIds: (row.host_ids ?? '').split(',').map(Number).filter(id => Number.isSafeInteger(id) && id > 0),
+  title: row.title,
+  workUrl: row.work_url,
+  brief: row.brief,
+  packageKey: row.package_key,
+  paymentStatus: row.payment_status,
+  reviewStatus: row.review_status,
+  createdAt: iso(row.created_at),
+  updatedAt: iso(row.updated_at),
+});
 
 const pageQuery = validator('query', value => ({
   before: typeof value.before === 'string' ? value.before : undefined,
@@ -48,34 +68,46 @@ const submissionBody = validator('json', (value, c) => {
   return {title, workUrl: workUrl.slice(0, 1000), brief, packageKey: 'standard', hostProfileIds};
 });
 
-type FeedbackRow = {
-  id: number; hostProfileIds: number[]; title: string; workUrl: string; brief: string; packageKey: string;
-  paymentStatus: string; reviewStatus: string; createdAt: Date; updatedAt: Date;
-};
-
-const toSubmission = (row: FeedbackRow): FeedbackSubmission => ({
-  ...row,
-  createdAt: row.createdAt.toISOString(),
-  updatedAt: row.updatedAt.toISOString(),
-});
-
 const cursorOf = (value: string | undefined) => {
   const n = Number(value);
   return Number.isSafeInteger(n) && n > 0 ? n : undefined;
 };
 
+/** How many unopened feedbacks the overview counts before showing "20+". */
+const UNOPENED_CAP = 20;
+
 export const feedbackRoutes = new Hono()
+  /**
+   * `GET /site-api/feedback/unopened`: the member's completed reviews they have
+   * not opened yet, for the overview's card. Bounded (no count over the table):
+   * at most UNOPENED_CAP + 1 ids, shown as "20+" beyond the cap. These queries
+   * never touch `host_profile_ids`, so plain Prisma is fine here.
+   */
+  .get('/unopened', withViewer, requireMember, withDb, async c => {
+    const rows = await c.var.db.feedbackSubmission.findMany({
+      select: {id: true},
+      where: {profileId: c.var.viewer.profileId ?? -1, reviewStatus: 'completed', openedAt: null},
+      orderBy: {id: 'desc'},
+      take: UNOPENED_CAP + 1,
+    });
+    return c.json({count: Math.min(rows.length, UNOPENED_CAP), more: rows.length > UNOPENED_CAP});
+  })
+  /** `POST /site-api/feedback/opened`: the member opened their feedback; mark every completed one as opened. */
+  .post('/opened', withViewer, requireMember, withDb, async c => {
+    const {count} = await c.var.db.feedbackSubmission.updateMany({
+      where: {profileId: c.var.viewer.profileId ?? -1, reviewStatus: 'completed', openedAt: null},
+      data: {openedAt: new Date()},
+    });
+    return c.json({opened: count});
+  })
   .get('/', pageQuery, withViewer, requireMember, withDb, async c => {
     const cursor = cursorOf(c.req.valid('query').before);
-    const rows = await c.var.db.feedbackSubmission.findMany({
-      select,
-      where: {
-        profileId: c.var.viewer.profileId!,
-        ...(cursor ? {id: {lt: cursor}} : {}),
-      },
-      orderBy: {id: 'desc'},
-      take: PAGE_SIZE + 1,
-    });
+    const rows = await c.var.db.$queryRaw<FeedbackRow[]>`
+      SELECT ${COLUMNS} FROM feedback_submissions
+      WHERE profile_id = ${c.var.viewer.profileId!}
+        ${cursor ? Prisma.sql`AND id < ${cursor}` : Prisma.empty}
+      ORDER BY id DESC
+      LIMIT ${PAGE_SIZE + 1}`;
     const submissions = rows.slice(0, PAGE_SIZE).map(toSubmission);
     return c.json({submissions, nextBefore: rows.length > PAGE_SIZE ? submissions.at(-1)!.id : null});
   })
@@ -92,9 +124,10 @@ export const feedbackRoutes = new Hono()
     if (input.hostProfileIds.some(id => !adminIds.has(id))) {
       return c.json(problem('invalid_feedback_submission', 'Choose hosts with admin status.'), 422);
     }
-    const row = await c.var.db.feedbackSubmission.create({
-      data: {profileId: c.var.viewer.profileId!, ...input},
-      select,
-    });
+    const [row] = await c.var.db.$queryRaw<FeedbackRow[]>`
+      INSERT INTO feedback_submissions (profile_id, host_profile_ids, title, work_url, brief, package_key, updated_at)
+      VALUES (${c.var.viewer.profileId!}, ${`{${input.hostProfileIds.join(',')}}`}::int4[], ${input.title},
+        ${input.workUrl}, ${input.brief}, ${input.packageKey}, CURRENT_TIMESTAMP)
+      RETURNING ${COLUMNS}`;
     return c.json({submission: toSubmission(row)}, 201);
   });

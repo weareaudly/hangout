@@ -16,6 +16,10 @@ export default defineConfig({
     imageService: 'passthrough',
   }),
   integrations: [react()],
+  // The dev server only (`npm run dev`, the editor's Preview): listen on IPv4
+  // loopback. Left alone it can bind to IPv6 `::1` only, and the Preview, which
+  // connects to 127.0.0.1, then fails to load. No effect on the Build or deploy.
+  server: {host: '127.0.0.1'},
   // Sessions need a KV binding the platform does not give a Site either; with
   // them on, any `Astro.session` call would fail at request time.
   session: false,

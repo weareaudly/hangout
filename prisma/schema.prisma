@@ -84,9 +84,78 @@ model FeedbackSubmission {
   packageKey    String   @default("standard") @map("package_key") @db.VarChar(40)
   paymentStatus String   @default("awaiting_payment") @map("payment_status") @db.VarChar(24)
   reviewStatus  String   @default("not_started") @map("review_status") @db.VarChar(24)
+  /// When the member first opened their completed feedback (null = unopened).
+  openedAt      DateTime? @map("opened_at")
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
   @@index([profileId, id])
   @@map("feedback_submissions")
+}
+
+/// A short personal note from a host (an admin) to one member, or to every
+/// member when `recipientProfileId` is null. Shown on the member's portal
+/// overview. The author's name, avatar and profile slug are copied from the
+/// platform at write time (never an email); the recipient's name only so the
+/// admin list can show who a note was for.
+model HostNote {
+  id                 Int      @id @default(autoincrement())
+  authorProfileId    Int      @map("author_profile_id")
+  authorName         String   @map("author_name") @db.VarChar(120)
+  authorAvatar       String?  @map("author_avatar") @db.VarChar(1000)
+  authorSlug         String?  @map("author_slug") @db.VarChar(200)
+  recipientProfileId Int?     @map("recipient_profile_id")
+  recipientName      String?  @map("recipient_name") @db.VarChar(120)
+  message            String   @db.VarChar(500)
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  @@index([recipientProfileId, id])
+  @@map("host_notes")
+}
+
+/// A member's goals (up to 3, one per `position` 1–3), agreed with a host and
+/// shown on the member's portal overview with how far along each one is.
+/// Only hosts set the goals and their milestones; a goal's progress is worked
+/// out from its confirmed milestones (the old `progress` column is no longer
+/// used). The overview ring is the goals' average. Keyed by the platform's profile id; the
+/// agreeing host's display name is copied at write time (never an email).
+model MemberGoal {
+  id            Int      @id @default(autoincrement())
+  profileId     Int      @map("profile_id")
+  position      Int
+  title         String   @db.VarChar(80)
+  progress      Int      @default(0)
+  agreedByName  String?  @map("agreed_by_name") @db.VarChar(120)
+  /// The agreed deadline (a calendar date). Required for goals saved from now on.
+  dueDate       DateTime? @map("due_date") @db.Date
+  /// When this goal (its wording) was agreed: the start of its time window.
+  agreedAt      DateTime @default(now()) @map("agreed_at")
+  milestones    GoalMilestone[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([profileId, position])
+  @@map("member_goals")
+}
+
+/// A small, actionable step towards a member's goal (up to 3 per goal, set in
+/// `src/server/routes/goals.ts`; the CHECK allows positions 1–5),
+/// written by a host. The member marks it done (`claimed`); it only counts
+/// towards the goal's progress once a host confirms it (`done`).
+model GoalMilestone {
+  id              Int        @id @default(autoincrement())
+  goalId          Int        @map("goal_id")
+  goal            MemberGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  position        Int
+  title           String     @db.VarChar(120)
+  /// todo | claimed (member says done, awaiting a host) | done (host confirmed)
+  status          String     @default("todo") @db.VarChar(12)
+  claimedAt       DateTime?  @map("claimed_at")
+  confirmedAt     DateTime?  @map("confirmed_at")
+  confirmedByName String?    @map("confirmed_by_name") @db.VarChar(120)
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+
+  @@index([goalId, position])
+  @@map("goal_milestones")
 }
