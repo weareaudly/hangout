@@ -89,3 +89,11 @@ export const ABOUT = {
 export function withName(text: string, name: string): string {
   return text.replaceAll('{name}', name);
 }
+
+/**
+ * Coming-soon switch. While `true`, the LIVE site shows only a "coming soon"
+ * page (every page, the portal and `/site-api`), so visitors can't see the
+ * unfinished site. The editor Preview is never affected: keep building there.
+ * At launch: set to `false`, delete `public/_headers`, then Publish.
+ */
+export const COMING_SOON = true;

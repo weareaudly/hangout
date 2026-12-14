@@ -2,6 +2,9 @@ import {defineMiddleware} from 'astro:middleware';
 
 import {SELF_FETCH_HEADER} from './platform/api';
 import {inRequestScope} from './platform/request-scope';
+import {config} from './platform/config';
+import {COMING_SOON} from './content/site';
+import {comingSoonResponse} from './lib/coming-soon';
 
 /**
  * Runs before every page and every `/site-api` call:
@@ -28,6 +31,11 @@ export const onRequest = defineMiddleware((context, next) =>
         status: 404,
         headers: {'content-type': 'application/json'},
       });
+    }
+    // Coming soon: the live site (and the Build's prerendered pages) shows only
+    // the holding page. The editor Preview always shows the real site.
+    if (COMING_SOON && !config.preview) {
+      return comingSoonResponse(context.url.pathname, context.isPrerendered);
     }
     return next();
   })

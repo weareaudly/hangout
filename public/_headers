@@ -1,0 +1,5 @@
+# Coming soon: tells search engines not to index any file served straight from
+# the CDN (prerendered pages, images, fonts, scripts). DELETE THIS FILE at launch,
+# together with setting COMING_SOON = false in src/content/site.ts.
+/*
+  X-Robots-Tag: noindex, nofollow
